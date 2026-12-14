@@ -1,7 +1,14 @@
+import path from "node:path";
 import type { ConnectionOptions } from "bullmq";
 
 /** Nome único da fila compartilhada entre produtor e guichês (comunicação ponto a ponto). */
 export const QUEUE_NAME = "tickets";
+
+/** Caminho do arquivo de log onde cada atendimento concluído é registrado. */
+export const LOG_FILE = path.resolve(process.cwd(), "atendimentos.log");
+
+/** Separador usado nas linhas `senha;guichê;horário` do log de atendimentos. */
+export const LOG_DELIMITER = ";";
 
 /**
  * Opções de conexão com o broker Redis.

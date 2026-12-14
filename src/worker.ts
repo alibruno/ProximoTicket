@@ -1,5 +1,6 @@
+import { appendFile } from "node:fs/promises";
 import { Worker } from "bullmq";
-import { QUEUE_NAME, redisConnection, type Ticket } from "./config";
+import { LOG_DELIMITER, LOG_FILE, QUEUE_NAME, redisConnection, type Ticket } from "./config";
 
 /** Duração mínima e máxima (em ms) simulada para cada atendimento. */
 const MIN_ATENDIMENTO_MS = 3000;
@@ -27,6 +28,13 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+/** Registra o atendimento concluído no arquivo de log no formato `senha;guichê;horário`. */
+async function registrarAtendimento(numero: number, guiche: string): Promise<void> {
+  const horario = new Date().toISOString();
+  const linha = `${numero}${LOG_DELIMITER}${guiche}${LOG_DELIMITER}${horario}\n`;
+  await appendFile(LOG_FILE, linha, "utf8");
+}
+
 const nomeGuiche = parseNomeGuiche(process.argv.slice(2));
 
 /**
@@ -42,6 +50,7 @@ const worker = new Worker<Ticket>(
 
     console.log(`[${nomeGuiche}] Iniciando atendimento da senha ${numero}`);
     await sleep(duracaoMs);
+    await registrarAtendimento(numero, nomeGuiche);
     console.log(
       `[${nomeGuiche}] Atendimento da senha ${numero} finalizado em ${(duracaoMs / 1000).toFixed(1)}s`
     );
