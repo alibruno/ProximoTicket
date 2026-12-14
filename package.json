@@ -5,8 +5,8 @@
   "private": true,
   "scripts": {
     "producer": "tsx src/producer.ts",
-    "worker": "tsx src/worker.ts",
-    "monitor": "tsx src/monitor.ts",
+    "worker": "node --import tsx src/worker.ts",
+    "monitor": "node --import tsx src/monitor.ts",
     "verificar": "tsx src/verificar.ts"
   },
   "dependencies": {
